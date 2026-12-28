@@ -72,3 +72,12 @@ test('a second confirmation of a paid order skips credit changes', async t => {
     assert.equal(update.mock.callCount(),0)
     assert.equal(res.data.user.credits,150)
 })
+
+test('the deployed API accepts the production site and normalizes configured origins', async () => {
+    const {clientOrigins} = await import('../config/origins.js')
+    const origins = clientOrigins('https://preview.example.com/', 'interviewiq-r2hv.onrender.com')
+    assert.ok(origins.has('https://preview.example.com'))
+    assert.ok(origins.has('https://interview-iq-brown-sigma.vercel.app'))
+    assert.ok(!origins.has('https://unrelated.vercel.app'))
+    assert.equal(clientOrigins(undefined,undefined).size,1)
+})

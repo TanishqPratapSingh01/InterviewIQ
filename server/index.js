@@ -5,6 +5,7 @@ dotenv.config()
 import connectDb from "./config/connectDb.js"
 import cookieParser from "cookie-parser"
 import cors from "cors"
+import { clientOrigins } from "./config/origins.js"
 
 import authRouter from "./routes/auth.route.js"
 import userRouter from "./routes/user.route.js"
@@ -14,15 +15,16 @@ import paymentRouter from "./routes/payment.route.js"
 // 1. Initialize the Express app here
 const app = express()
 
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const origins = clientOrigins(process.env.CLIENT_URL, process.env.RENDER_EXTERNAL_HOSTNAME)
 app.use(cors({
-    origin: CLIENT_URL,
+    origin: [...origins],
     credentials: true
 }))
 
 app.use((req, res, next) => {
     const origin = req.get("Origin")
-    if (origin && origin !== CLIENT_URL) return res.sendStatus(403)
+    res.set("Cache-Control", "private, no-store")
+    if (origin && !origins.has(origin)) return res.sendStatus(403)
     next()
 })
 app.use(express.json())
