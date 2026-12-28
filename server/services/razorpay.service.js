@@ -10,7 +10,7 @@ if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
     key_secret: process.env.RAZORPAY_KEY_SECRET,
   });
 } else {
-  console.log("⚠️  Razorpay keys not configured - running in test/mock payment mode");
+  console.log("⚠️  Razorpay keys not configured - checkout requires keys or explicit local mock mode");
 }
 
 export default razorpay

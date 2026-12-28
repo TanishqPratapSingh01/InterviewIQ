@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema({
         unique:true,
         required:true
     },
+    creditedOrders: { type: [String], select: false, default: undefined },
     credits:{
         type:Number,
         default:100

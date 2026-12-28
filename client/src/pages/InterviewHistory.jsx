@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from "axios"
-import { ServerUrl } from '../App'
+import { ServerUrl } from '../utils/api'
 import { FaArrowLeft } from 'react-icons/fa'
 function InterviewHistory() {
     const [interviews, setInterviews] = useState([])
+    const [status,setStatus] = useState("Loading history…")
     const navigate = useNavigate()
 
     useEffect(() => {
         const getMyInterviews = async () => {
             try {
-                const result = await axios.get(ServerUrl + "/api/interview/get-interview", { withCredentials: true })
+                const result = await axios.get(ServerUrl + "/api/interview/get-interview", { withCredentials: true, timeout: 20000 })
 
                 setInterviews(result.data)
+                setStatus("")
 
-            } catch (error) {
-                console.log(error)
+            } catch {
+                setStatus("Could not load your history. Refresh to retry.")
             }
 
         }
@@ -31,7 +33,7 @@ function InterviewHistory() {
 
                 <div className='mb-10 w-full flex items-start gap-4 flex-wrap'>
                     <button
-                        onClick={() => navigate("/")}
+                        aria-label="Back home" onClick={() => navigate("/")}
                         className='mt-1 p-3 rounded-full bg-white shadow hover:shadow-md transition'><FaArrowLeft className='text-gray-600' /></button>
 
                     <div>
@@ -46,10 +48,10 @@ function InterviewHistory() {
                 </div>
 
 
-                {interviews.length === 0 ?
+                {!interviews.length ?
                     <div className='bg-white p-10 rounded-2xl shadow text-center'>
                         <p className='text-gray-500'>
-                            No interviews found. Start your first interview.
+                            {status || <a href="/interview">Start your first interview →</a>}
                         </p>
 
                     </div>
@@ -57,10 +59,10 @@ function InterviewHistory() {
                     :
 
                     <div className='grid gap-6'>
-                        {interviews.map((item, index) => (
-                            <div key={index}
+                        {interviews.map((item) => (
+                            <button key={item._id} type="button"
                             onClick={()=>navigate(`/report/${item._id}`)}
-                             className='bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-100'>
+                             className='text-left bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer border border-gray-100'>
                                 <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
                                     <div>
                                         <h3 className="text-lg font-semibold text-gray-800">
@@ -102,7 +104,7 @@ function InterviewHistory() {
                                     </div>
                                 </div>
 
-                            </div>
+                            </button>
 
                         ))
                         }

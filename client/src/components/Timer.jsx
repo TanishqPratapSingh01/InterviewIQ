@@ -2,7 +2,7 @@ import React from 'react'
 import { buildStyles, CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 function Timer({ timeLeft, totalTime }) {
-    const percentage = (timeLeft/totalTime)*100
+    const percentage = (timeLeft/(totalTime || 60))*100
   return (
     <div className='w-20 h-20'>
         <CircularProgressbar
@@ -11,8 +11,8 @@ function Timer({ timeLeft, totalTime }) {
         styles={buildStyles({
           textSize: "28px",
           pathColor: "#10b981",
-          textColor: "#ef4444",
-          trailColor: "#e5e7eb",
+          textColor: "#65f2cf",
+          trailColor: "#293845",
         })}
         />
       

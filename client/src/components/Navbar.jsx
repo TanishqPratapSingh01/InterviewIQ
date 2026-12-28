@@ -1,13 +1,13 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { motion } from "motion/react"
+import { motion as Motion } from "motion/react"
 import { BsRobot, BsCoin } from "react-icons/bs";
 import { HiOutlineLogout } from "react-icons/hi";
 import { FaUserAstronaut } from "react-icons/fa";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { ServerUrl } from '../App';
+import { ServerUrl } from '../utils/api';
 import { setUserData } from '../redux/userSlice';
 import AuthModel from './AuthModel';
 function Navbar() {
@@ -32,7 +32,7 @@ function Navbar() {
     }
   return (
     <div className='bg-[#f3f3f3] flex justify-center px-4 pt-6'>
-        <motion.div 
+        <Motion.div
         initial={{opacity:0 , y:-40}}
         animate={{opacity:1 , y:0}}
         transition={{duration: 0.3}}
@@ -99,7 +99,7 @@ function Navbar() {
 
 
 
-        </motion.div>
+        </Motion.div>
 
         {showAuth && <AuthModel onClose={()=>setShowAuth(false)}/>}
       

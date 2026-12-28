@@ -1,16 +1,18 @@
 import React, { useState } from 'react'
 import { FaArrowLeft, FaCheckCircle } from 'react-icons/fa'
 import { useNavigate } from 'react-router-dom'
-import { motion } from "motion/react";
+import { motion as Motion } from "motion/react";
 import axios from 'axios';
-import { ServerUrl } from '../App';
-import { useDispatch } from 'react-redux';
+import { ServerUrl } from '../utils/api';
+import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Pricing() {
   const navigate = useNavigate()
   const [selectedPlan, setSelectedPlan] = useState("free");
   const [loadingPlan, setLoadingPlan] = useState(null);
   const dispatch = useDispatch()
+  const user = useSelector(state => state.user.userData)
+  const [notice, setNotice] = useState("")
 
   const plans = [
     {
@@ -45,48 +47,36 @@ function Pricing() {
       name: "Pro Pack",
       price: "₹500",
       credits: 650,
-      description: "Best value for serious job preparation.",
+      description: "Extra practice for a longer preparation plan.",
       features: [
         "650 AI Interview Credits",
         "Advanced AI Feedback",
         "Skill Trend Analysis",
         "Priority AI Processing",
       ],
-      badge: "Best Value",
+      badge: "Pro",
     },
   ];
 
 
 
   const handlePayment = async (plan) => {
+    if (!user) return navigate("/auth")
+    setNotice("")
     try {
       setLoadingPlan(plan.id)
-
-      const amount =  
-      plan.id === "basic" ? 100 :
-      plan.id === "pro" ? 500 : 0;
-
-      const result = await axios.post(ServerUrl + "/api/payment/order" , {
-        planId: plan.id,
-        amount: amount,
-        credits: plan.credits,
-      },{withCredentials:true})
-      
-      const isTestMode = result.data.isMock || !import.meta.env.VITE_RAZORPAY_KEY_ID || import.meta.env.VITE_RAZORPAY_KEY_ID.includes("add your");
-
-      if (isTestMode) {
-        // Direct test verification
-        const verifypay = await axios.post(ServerUrl + "/api/payment/verify", {
-          razorpay_order_id: result.data.id,
-          razorpay_payment_id: `pay_test_${Date.now()}`,
-          razorpay_signature: "mock_signature"
-        }, {withCredentials:true});
-        dispatch(setUserData(verifypay.data.user));
-        alert("Payment Successful 🎉 Credits Added (Test Mode)!");
-        navigate("/");
-        setLoadingPlan(null);
-        return;
+      const result = await axios.post(ServerUrl + "/api/payment/order", {planId:plan.id},
+        {withCredentials:true,timeout:30000})
+      if (result.data.isMock) {
+        const demo = await axios.post(ServerUrl + "/api/payment/verify", {
+          razorpay_order_id:result.data.id, razorpay_payment_id:result.data.id
+        }, {withCredentials:true})
+        dispatch(setUserData(demo.data.user))
+        setNotice("Local test credits added. No charge was made.")
+        setLoadingPlan(null)
+        return
       }
+      if (!import.meta.env.VITE_RAZORPAY_KEY_ID || !window.Razorpay) throw new Error("Checkout unavailable")
 
       const options = {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -97,12 +87,13 @@ function Pricing() {
       order_id: result.data.id,
 
       handler:async function (response) {
-        const verifypay = await axios.post(ServerUrl + "/api/payment/verify" ,response , {withCredentials:true})
-        dispatch(setUserData(verifypay.data.user))
-
-          alert("Payment Successful 🎉 Credits Added!");
+        try {
+          const verified = await axios.post(ServerUrl + "/api/payment/verify",response,{withCredentials:true,timeout:30000})
+          dispatch(setUserData(verified.data.user))
           navigate("/")
-
+        } catch {
+          setNotice("Could not confirm payment. Keep your payment reference and check your balance before trying again.")
+        }
       },
       theme:{
         color: "#10b981",
@@ -114,8 +105,8 @@ function Pricing() {
       rzp.open()
 
       setLoadingPlan(null);
-    } catch (error) {
-     console.log(error)
+    } catch {
+     setNotice("Checkout is unavailable. Please try again later.")
      setLoadingPlan(null);
     }
   }
@@ -127,7 +118,7 @@ function Pricing() {
 
       <div className='max-w-6xl mx-auto mb-14 flex items-start gap-4'>
 
-        <button onClick={() => navigate("/")} className='mt-2 p-3 rounded-full bg-white shadow hover:shadow-md transition'>
+        <button aria-label="Back home" onClick={() => navigate("/")} className='mt-2 p-3 rounded-full bg-white shadow hover:shadow-md transition'>
           <FaArrowLeft className='text-gray-600' />
         </button>
 
@@ -142,13 +133,14 @@ function Pricing() {
       </div>
 
 
+      {notice && <p className="text-center mb-5" role="alert">{notice}</p>}
       <div className='grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto'>
 
         {plans.map((plan) => {
           const isSelected = selectedPlan === plan.id
 
           return (
-            <motion.div key={plan.id}
+            <Motion.div key={plan.id}
               whileHover={!plan.default && { scale: 1.03 }}
               onClick={() => !plan.default && setSelectedPlan(plan.id)}
 
@@ -209,7 +201,7 @@ function Pricing() {
 
               {!plan.default &&
                 <button
-                disabled={loadingPlan === plan.id}
+                disabled={!!loadingPlan}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (!isSelected) {
@@ -229,7 +221,7 @@ function Pricing() {
 
                 </button>
               }
-            </motion.div>
+            </Motion.div>
           )
         })}
       </div>

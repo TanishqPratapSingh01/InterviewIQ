@@ -12,7 +12,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-const auth = getAuth(app);
+const auth = firebaseConfig.apiKey ? getAuth(app) : null;
 
 const provider = new GoogleAuthProvider()
 
