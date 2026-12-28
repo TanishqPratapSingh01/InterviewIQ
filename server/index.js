@@ -20,6 +20,11 @@ app.use(cors({
     credentials: true
 }))
 
+app.use((req, res, next) => {
+    const origin = req.get("Origin")
+    if (origin && origin !== CLIENT_URL) return res.sendStatus(403)
+    next()
+})
 app.use(express.json())
 app.use(cookieParser())
 

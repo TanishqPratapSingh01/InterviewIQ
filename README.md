@@ -1,6 +1,6 @@
 # InterviewIQ.AI 🤖🎙️
 
-> **Next-Generation AI-Powered Mock Interview Platform**  
+> **Next-Generation AI-Powered Mock Interview Platform**
 > Prepare, practice, and excel in technical and HR interviews with real-time AI avatars, voice analysis, adaptive questioning, and comprehensive performance analytics.
 
 ---
@@ -35,11 +35,11 @@
 - **🔐 Robust Authentication & Session Management**
   - Google Sign-In powered by Firebase Authentication.
   - Secure HTTP-Only JWT session cookies.
-  - Quick 1-click Demo Sign-in for immediate sandbox testing.
+  - Nine free practice questions with answer guides. Practice responses stay in memory and clear on exit.
 
 - **💳 Credit System & Payment Gateway**
   - Starter and Pro credit packages powered by Razorpay.
-  - Built-in test sandbox mode for seamless local verification.
+  - For local mock orders, set NODE_ENV=development and ENABLE_MOCK_PAYMENTS=true and leave both Razorpay keys unset.
 
 ---
 
@@ -103,16 +103,21 @@ InterviewIQ/
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [Node.js](https://nodejs.org/) (22.13 or later on the 22.x line)
 - [MongoDB](https://www.mongodb.com/) (Local instance or MongoDB Atlas cluster)
 
 ### 2. Clone the Repository
 ```bash
-git clone https://github.com/your-username/InterviewIQ.git
+git clone https://github.com/TanishqPratapSingh01/InterviewIQ.git
 cd InterviewIQ
 ```
 
 ### 3. Backend Setup
+
+The Vercel configuration builds the client. Deploy the Express server separately, set `CLIENT_URL` to the exact frontend origin without a trailing slash, and set `VITE_SERVER_URL` to the HTTPS API origin before building the client. Prefer same-site hosts for cookie compatibility. Enable Google sign-in and authorize the frontend domain in Firebase. The server verifies ID tokens for the same Firebase project as the client. Existing sessions must sign in again after this change.
+
+Run `node --test test/session.test.js` from the installed server directory for isolated checks. Run `npm run lint` and `npm run build` in the client directory.
+
 ```bash
 cd server
 npm install
@@ -161,7 +166,7 @@ Open **`http://localhost:5173`** in your browser.
 
 | Method | Endpoint | Description | Auth Required |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/google` | Google sign-in or demo sign-in | No |
+| `POST` | `/api/auth/google` | Google sign-in with a Firebase ID token | No |
 | `GET` | `/api/auth/logout` | Clear auth token cookie | No |
 | `GET` | `/api/user/current-user` | Fetch authenticated user profile & credits | Yes |
 | `POST` | `/api/interview/resume` | Upload & extract structured resume data | Yes |

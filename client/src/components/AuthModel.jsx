@@ -1,27 +1,16 @@
-import React, { useEffect } from 'react'
-import { useSelector } from 'react-redux'
-import { FaTimes } from "react-icons/fa";
-import Auth from '../pages/Auth';
+import { useEffect, useRef } from 'react'
+import { FaTimes } from 'react-icons/fa'
+import Auth from '../pages/Auth'
 
-function AuthModal({ onClose }) {
-    const { userData } = useSelector((state) => state.user || {})
-
-    useEffect(() => {
-        if (userData) {
-            onClose()
-        }
-    }, [userData])
-
-  return (
-    <div className='fixed inset-0 z-[999] flex items-center justify-center bg-black/10 backdrop-blur-sm px-4'>
-        <div className='relative w-full max-w-md'>
-            <button onClick={onClose} className='absolute top-8 right-5 text-gray-800 hover:text-black text-xl'>
-             <FaTimes size={18}/>
-            </button>
-            <Auth isModal={true} isModel={true} onClose={onClose}/>
-        </div>
-    </div>
-  )
+export default function AuthModel({onClose, onSuccess}) {
+  const ref = useRef(null)
+  useEffect(()=>{
+    const dialog = ref.current
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
+  return <dialog className="m-auto w-[92vw] max-w-md bg-transparent text-white backdrop:bg-black/75 backdrop:backdrop-blur-sm" ref={ref} aria-label="Sign in" onCancel={onClose}>
+    <button aria-label="Close sign-in" onClick={onClose} className="absolute z-10 right-5 top-9 p-2"><FaTimes/></button>
+    <Auth isModal onClose={()=>{onClose();onSuccess?.()}}/>
+  </dialog>
 }
-
-export default AuthModal
