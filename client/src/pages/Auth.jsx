@@ -35,7 +35,7 @@ function Auth({ isModal = false, isModel = false, onClose }) {
             const user = response.user;
             const idToken = await user.getIdToken();
             const result = await axios.post(ServerUrl + "/api/auth/google", {
-                idToken, name: user.displayName || user.email.split("@")[0], email: user.email
+                idToken
             }, { withCredentials: true, timeout: 30000 });
             if (!result.data?._id) throw new Error("Session unavailable");
             dispatch(setUserData(result.data));

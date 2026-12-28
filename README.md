@@ -114,7 +114,7 @@ cd InterviewIQ
 
 ### 3. Backend Setup
 
-The Vercel configuration builds the client. Deploy the Express server separately, set `CLIENT_URL` to the exact frontend origin without a trailing slash, and set `VITE_SERVER_URL` to the HTTPS API origin before building the client. Prefer same-site hosts for cookie compatibility. Enable Google sign-in and authorize the frontend domain in Firebase. The server verifies ID tokens for the same Firebase project as the client. Existing sessions must sign in again after this change.
+The Vercel configuration builds the client and proxies /api to the InterviewIQ Render service. For a separate deployment, change both Vercel rewrite destinations to your API host or remove the API rewrites and configure VITE_SERVER_URL. Deploy the Express server separately, set `CLIENT_URL` to the exact frontend origin without a trailing slash, and set `VITE_SERVER_URL` to the HTTPS API origin before building the client. Prefer same-site hosts for cookie compatibility. Enable Google sign-in and authorize the frontend domain in Firebase. The server verifies ID tokens for the same Firebase project as the client. Existing sessions must sign in again after this change.
 
 Run `node --test test/session.test.js` from the installed server directory for isolated checks. Run `npm run lint` and `npm run build` in the client directory.
 
